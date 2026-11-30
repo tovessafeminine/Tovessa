@@ -24,6 +24,13 @@ const tovessa_CAT_LABELS = {
   'hand-foot-care': 'Hand & Foot Care',
   'makeup-tools': 'Makeup Tools & Brushes',
   'makeup-accessories': 'Makeup Accessories',
+
+  // Lingerie
+  'bra-collection': 'Bra Collection',
+  'panties-collection': 'Panties Collection',
+  'bra-panty-sets': 'Bra & Panty Sets',
+  'lingerie-sets': 'Lingerie Sets',
+  'trending-intimates': 'Trending Intimates',
   
   // Jewelry
   'all-jewelry': 'All Jewelry',
@@ -47,6 +54,7 @@ const CATEGORY_HIERARCHY = {
   'clothing': ['fancy-wear', 'daily-wear', 'party-wear', 'summer-collection', 'winter-collection', 'new-arrivals', 'trending-now'],
   'jewellery': ['ring', 'bracelet', 'necklace', 'bangles', 'earrings', 'payal', 'nose-pins', 'belly-chain', 'jewelry-sets'],
   'cosmetics': ['face-cosmetics', 'eye-makeup', 'lip-makeup', 'nail-cosmetics', 'skin-care', 'hand-foot-care', 'makeup-tools', 'makeup-accessories'],
+  'lingerie': ['bra-collection', 'panties-collection', 'bra-panty-sets', 'lingerie-sets', 'trending-intimates'],
   'deals': ['deals']
 };
 
