@@ -1717,7 +1717,7 @@ select.filter-sel{background:var(--bg);border:1px solid var(--border);border-rad
 <!-- ═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â JAVASCRIPT ═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â═Â -->
 <script>
 const IS_LOCAL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:';
-const API = IS_LOCAL ? 'http://localhost:3001/api' : 'https://tovessa.com/api';
+const API = IS_LOCAL ? 'http://localhost:3002/api' : 'https://tovessa.com/api';
 let adminToken  = localStorage.getItem('tovessa_admin_token') || null;
 let currentUser = null;
 let notifications = [];
@@ -4252,6 +4252,19 @@ function renderProducts(products) {
 /* Ã¢â€â‚¬Ã¢â€â‚¬ Gallery upload state (current product being added/edited) Ã¢â€â‚¬Ã¢â€â‚¬ */
 let productImages = [];   /* array of Cloudinary URLs */
 let productVideo   = null; /* single Cloudinary URL or null */
+let activeImageUploads = 0;
+let failedImageUploads = 0;
+
+function setProductSaveAvailability() {
+  const btn = document.getElementById('save-product-btn');
+  if (!btn) return;
+  btn.disabled = activeImageUploads > 0;
+  if (activeImageUploads > 0) {
+    btn.innerHTML = '<span class="spinner"></span> Uploading Images…';
+  } else if (!btn.dataset.saving) {
+    btn.innerHTML = '<i class="fa-solid fa-check"></i> Save Product';
+  }
+}
 
 function renderImageGalleryPreview() {
   const wrap = document.getElementById('image-gallery-preview');
@@ -4301,18 +4314,28 @@ async function handleImageSelect(event) {
   const files = Array.from(event.target.files || []);
   if (!files.length) return;
   const status = document.getElementById('image-upload-status');
+  activeImageUploads += files.length;
+  failedImageUploads = 0;
+  setProductSaveAvailability();
 
   for (let i = 0; i < files.length; i++) {
     status.textContent = `Uploading ${i + 1} of ${files.length}…`;
     try {
       const result = await uploadFileToServer(files[i]);
+      if (!result.url) throw new Error('Upload succeeded but no image URL was returned.');
       productImages.push(result.url);
       renderImageGalleryPreview();
     } catch (err) {
+      failedImageUploads++;
       toast(err.message || 'Image upload failed.', 'error');
+    } finally {
+      activeImageUploads--;
+      setProductSaveAvailability();
     }
   }
-  status.textContent = '';
+  status.textContent = failedImageUploads
+    ? `${failedImageUploads} image${failedImageUploads === 1 ? '' : 's'} failed to upload`
+    : `${files.length} image${files.length === 1 ? '' : 's'} uploaded`;
   event.target.value = '';  /* allow re-selecting the same file later */
 }
 
@@ -4461,6 +4484,10 @@ function duplicateProductById(id) {
 }
 
 async function saveProduct() {
+  if (activeImageUploads > 0) {
+    toast('Please wait for images to finish uploading.', 'error');
+    return;
+  }
   const id   = document.getElementById('product-edit-id').value;
   const name = document.getElementById('p-name').value.trim();
   const cat  = document.getElementById('p-category').value;
@@ -4469,6 +4496,16 @@ async function saveProduct() {
 
   if (!name || !cat || !price) { toast('Name, category, and price are required.', 'error'); return; }
   if (purchasePrice === '' || purchasePrice === null) { toast('Purchase price is required — what did this product cost you?', 'error'); return; }
+  if (productImages.length === 0 && !productVideo) {
+    const proceedWithoutMedia = await bktConfirm({
+      title: 'No product photo?',
+      message: 'This product will be saved without an image or video and may show an emoji instead.',
+      confirmText: 'Save Anyway',
+      icon: '<i class="fa-solid fa-image"></i>',
+      danger: false
+    });
+    if (!proceedWithoutMedia) return;
+  }
   if (Number(purchasePrice) >= Number(price)) {
     const proceed = await bktConfirm({ title: 'No profit margin?', message: 'Purchase price is equal to or higher than the sale price, so this product won\'t earn any profit. Save anyway?', confirmText: 'Save Anyway', icon: '<i class="fa-solid fa-triangle-exclamation" style="color:#f59e0b"></i>', danger: false });
     if (!proceed) return;

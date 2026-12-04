@@ -309,7 +309,7 @@
 
   /* Main media: prefer first image; if there are no images at all but a video exists, show the video itself as the main media */
   const mainMediaHTML = hasImages
-    ? `<img src="${images[0]}" id="pd-main-image" style="width:100%;height:100%;object-fit:cover;"/>`
+    ? `<img src="${images[0]}" id="pd-main-image" style="width:100%;height:100%;object-fit:cover;" onerror="this.outerHTML='<span class=&quot;emoji-placeholder&quot;>${emoji}</span>'"/>`
     : hasVideo
       ? `<video src="${product.video}" id="pd-main-image" controls muted style="width:100%;height:100%;object-fit:cover;"></video>`
       : `<span class="emoji-placeholder">${emoji}</span>`;
